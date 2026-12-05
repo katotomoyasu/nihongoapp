@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useQuestionsStore } from '../stores/questions'
+import { examOf, useQuestionsStore } from '../stores/questions'
 import { useProgressStore } from '../stores/progress'
 import { extractWeakQuestionIds } from '../utils/weakPoint'
 import { pickPrioritized } from '../utils/prioritize'
@@ -67,14 +67,16 @@ onMounted(() => {
   let pool: Question[]
   if (mode === 'category') {
     const category = route.query.category as string
-    const candidates = questionsStore.all.filter((q) => q.category === category)
+    const candidates = questionsStore.current.filter((q) => q.category === category)
     pool = pickPrioritized(candidates, progressStore.data.records, sessionSize)
   } else if (mode === 'review_wrong') {
     // 優先度順（正答率が低い順）に並んでいるため、シャッフルせず先頭からsessionSize件を採用する
     const weakIds = extractWeakQuestionIds(progressStore.data.records).slice(0, sessionSize)
-    pool = weakIds.map((id) => questionsStore.byId(id)).filter((q): q is Question => !!q)
+    pool = weakIds
+      .map((id) => questionsStore.byId(id))
+      .filter((q): q is Question => !!q && examOf(q) === questionsStore.selectedExam)
   } else {
-    pool = pickPrioritized(questionsStore.all, progressStore.data.records, sessionSize)
+    pool = pickPrioritized(questionsStore.current, progressStore.data.records, sessionSize)
   }
   questions.value = pool.map(shuffleChoices)
   const session = progressStore.startSession(mode, pool.map((q) => q.id))

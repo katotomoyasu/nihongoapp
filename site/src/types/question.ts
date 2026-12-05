@@ -1,6 +1,8 @@
 export interface Question {
   id: string
   no: number
+  /** 資格名。未設定の問題は「日本語教師」として扱う */
+  exam?: string
   category: string
   subcategory: string
   difficulty: 1 | 2 | 3

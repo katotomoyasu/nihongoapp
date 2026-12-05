@@ -6,11 +6,12 @@ import type { Question } from '../types/question'
  * ブラウザ向けに移植したもの（仕様書5.6.3節）。Node CLI側と処理内容を揃えている。
  */
 
-const TITLE_PATTERN = /^(\d{8})_科目(\d+)_(.+?)_(.+?)_問題_v(\d+)$/
+const TITLE_PATTERN = /^(\d{8})_((?:科目|G)\d+)_(.+?)_(.+?)_問題_v(\d+)$/
 const DIFFICULTY_MAP: Record<string, 1 | 2 | 3> = { '★': 1, '★★': 2, '★★★': 3 }
 const ANSWER_INDEX: Record<string, 0 | 1 | 2 | 3> = { A: 0, B: 1, C: 2, D: 3 }
 
 export interface CategoryMasterEntry {
+  exam?: string
   category: string
   categorySlug: string
   subcategories: Record<string, string>
@@ -36,16 +37,17 @@ function cellText(cell: ExcelJS.Cell | undefined): string | null {
 function parseTitle(title: string) {
   const m = TITLE_PATTERN.exec(title)
   if (!m) return null
-  const [, date, subjectNo, rawCategory, subcategory, version] = m
-  return { date, subjectNo, rawCategory, subcategory, version: Number(version) }
+  const [, date, subjectKey, rawCategory, subcategory, version] = m
+  return { date, subjectKey, rawCategory, subcategory, version: Number(version) }
 }
 
-function resolveCategory(categoryMaster: CategoryMaster, subjectNo: string, subcategoryRaw: string) {
-  const entry = categoryMaster[`科目${subjectNo}`]
+function resolveCategory(categoryMaster: CategoryMaster, subjectKey: string, subcategoryRaw: string) {
+  const entry = categoryMaster[subjectKey]
   if (!entry) return null
   const subcategorySlug = entry.subcategories?.[subcategoryRaw]
   if (!subcategorySlug) return null
   return {
+    ...(entry.exam ? { exam: entry.exam } : {}),
     category: entry.category,
     categorySlug: entry.categorySlug,
     subcategory: subcategoryRaw,
@@ -80,10 +82,10 @@ export async function convertExcelFile(
     return { errors, warnings, questions: [], fileLabel }
   }
 
-  const categoryInfo = resolveCategory(categoryMaster, titleInfo.subjectNo, titleInfo.subcategory)
+  const categoryInfo = resolveCategory(categoryMaster, titleInfo.subjectKey, titleInfo.subcategory)
   if (!categoryInfo) {
     errors.push(
-      `[${fileLabel}] category-master.json に科目${titleInfo.subjectNo}・中分類「${titleInfo.subcategory}」が未登録です。Claude Codeに伝えて category-master.json に追記してもらってから再実行してください。`,
+      `[${fileLabel}] category-master.json に${titleInfo.subjectKey}・中分類「${titleInfo.subcategory}」が未登録です。Claude Codeに伝えて category-master.json に追記してもらってから再実行してください。`,
     )
     return { errors, warnings, questions: [], fileLabel }
   }
@@ -156,6 +158,7 @@ export async function convertExcelFile(
     questions.push({
       id,
       no,
+      ...(categoryInfo.exam ? { exam: categoryInfo.exam } : {}),
       category: categoryInfo.category,
       subcategory: categoryInfo.subcategory,
       difficulty,

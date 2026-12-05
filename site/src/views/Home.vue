@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useQuestionsStore } from '../stores/questions'
+import { examOf, useQuestionsStore } from '../stores/questions'
 import { useProgressStore } from '../stores/progress'
 import { extractWeakQuestionIds } from '../utils/weakPoint'
 import { QUIZ_SESSION_SIZE_OPTIONS, QUIZ_SESSION_SIZE_DEFAULT } from '../utils/constants'
@@ -13,7 +13,18 @@ const progressStore = useProgressStore()
 const selectedCategory = ref('')
 const sessionSize = ref(QUIZ_SESSION_SIZE_DEFAULT)
 
-const weakCount = computed(() => extractWeakQuestionIds(progressStore.data.records).length)
+const weakCount = computed(
+  () =>
+    extractWeakQuestionIds(progressStore.data.records).filter((id) => {
+      const q = questionsStore.byId(id)
+      return !!q && examOf(q) === questionsStore.selectedExam
+    }).length,
+)
+
+function changeExam(exam: string) {
+  questionsStore.selectExam(exam)
+  selectedCategory.value = ''
+}
 
 function startAll() {
   router.push({ path: '/quiz', query: { mode: 'all', count: String(sessionSize.value) } })
@@ -34,8 +45,22 @@ function startWeak() {
 
 <template>
   <section>
+    <div v-if="questionsStore.exams.length > 1" class="exam-tabs" role="tablist" aria-label="資格の切り替え">
+      <button
+        v-for="e in questionsStore.exams"
+        :key="e"
+        type="button"
+        role="tab"
+        :aria-selected="questionsStore.selectedExam === e"
+        :class="{ active: questionsStore.selectedExam === e }"
+        @click="changeExam(e)"
+      >
+        {{ e }}
+      </button>
+    </div>
+
     <h1>演習モードを選択</h1>
-    <p>全{{ questionsStore.all.length }}問</p>
+    <p>{{ questionsStore.selectedExam }}：全{{ questionsStore.current.length }}問</p>
 
     <div class="session-size">
       <span class="session-size-label">出題数</span>
@@ -77,6 +102,27 @@ function startWeak() {
 </template>
 
 <style scoped>
+.exam-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #e2e2e2;
+}
+.exam-tabs button {
+  margin-top: 0;
+  border: none;
+  background: transparent;
+  padding: 0.5rem 1.1rem;
+  cursor: pointer;
+  font-weight: 600;
+  color: #666;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+.exam-tabs button.active {
+  color: #1976d2;
+  border-bottom-color: #42a5f5;
+}
 .session-size {
   margin-bottom: 1rem;
 }

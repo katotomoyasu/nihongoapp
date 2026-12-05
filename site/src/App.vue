@@ -1,9 +1,18 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { APP_VERSION } from './version'
+import { computed } from 'vue'
+import { DEFAULT_EXAM, useQuestionsStore } from './stores/questions'
 import { useProgressStore } from './stores/progress'
 
 const progressStore = useProgressStore()
+const questionsStore = useQuestionsStore()
+
+const brandTitle = computed(() =>
+  questionsStore.selectedExam === DEFAULT_EXAM
+    ? '日本語教師試験 対策問題'
+    : `${questionsStore.selectedExam} 対策問題`,
+)
 
 onMounted(() => {
   // サーバー同期が設定済みなら、起動時にサーバー側とマージしてから使う
@@ -15,7 +24,7 @@ onMounted(() => {
 <template>
   <div class="app-shell">
     <header class="app-header">
-      <RouterLink to="/" class="brand">日本語教師試験 対策問題</RouterLink>
+      <RouterLink to="/" class="brand">{{ brandTitle }}</RouterLink>
       <div class="header-right">
         <nav class="nav">
           <RouterLink to="/dashboard">成績</RouterLink>

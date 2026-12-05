@@ -1,6 +1,7 @@
 import ExcelJS from 'exceljs'
 
-const TITLE_PATTERN = /^(\d{8})_科目(\d+)_(.+?)_(.+?)_問題_v(\d+)$/
+// 科目番号は「科目9」形式（日本語教師）と「G101」形式（G検定）の両方を受け付ける
+const TITLE_PATTERN = /^(\d{8})_((?:科目|G)\d+)_(.+?)_(.+?)_問題_v(\d+)$/
 
 function cellText(cell) {
   const v = cell?.value
@@ -14,14 +15,14 @@ function cellText(cell) {
 /**
  * 「管理データ」シートのタイトル文字列（例:
  * 20260627_科目3_社会文化地域_言語と社会_問題_v1）から
- * 科目番号・中分類を抽出する。大分類はcategory-master.jsonの正式表記を正とするため、
+ * 科目キー（科目9 / G101 など）・中分類を抽出する。大分類はcategory-master.jsonの正式表記を正とするため、
  * ここで抜き出した文字列はあくまで参考情報として返す。
  */
 export function parseTitle(title) {
   const m = TITLE_PATTERN.exec(title)
   if (!m) return null
-  const [, date, subjectNo, rawCategory, subcategory, version] = m
-  return { date, subjectNo, rawCategory, subcategory, version: Number(version) }
+  const [, date, subjectKey, rawCategory, subcategory, version] = m
+  return { date, subjectKey, rawCategory, subcategory, version: Number(version) }
 }
 
 export async function parseExcelFile(filePath) {

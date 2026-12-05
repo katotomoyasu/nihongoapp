@@ -61,5 +61,53 @@
     "subcategories": {
       "日本語教育実践3": "nihongo-kyoiku-jissen3"
     }
+  },
+  "G101": {
+    "exam": "G検定",
+    "category": "AI基礎と歴史",
+    "categorySlug": "g101",
+    "subcategories": {
+      "AI基礎と歴史": "ai-kiso-rekishi"
+    }
+  },
+  "G102": {
+    "exam": "G検定",
+    "category": "機械学習",
+    "categorySlug": "g102",
+    "subcategories": {
+      "機械学習": "kikai-gakushu"
+    }
+  },
+  "G103": {
+    "exam": "G検定",
+    "category": "深層学習",
+    "categorySlug": "g103",
+    "subcategories": {
+      "深層学習": "shinso-gakushu"
+    }
+  },
+  "G104": {
+    "exam": "G検定",
+    "category": "画像言語生成AI",
+    "categorySlug": "g104",
+    "subcategories": {
+      "画像言語生成AI": "gazo-gengo-seisei"
+    }
+  },
+  "G105": {
+    "exam": "G検定",
+    "category": "社会実装",
+    "categorySlug": "g105",
+    "subcategories": {
+      "社会実装": "shakai-jisso"
+    }
+  },
+  "G106": {
+    "exam": "G検定",
+    "category": "法律と倫理",
+    "categorySlug": "g106",
+    "subcategories": {
+      "法律と倫理": "horitsu-rinri"
+    }
   }
 }

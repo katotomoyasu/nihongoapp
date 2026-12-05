@@ -71,6 +71,7 @@ export function validateAndBuild({ parsed, categoryInfo, fileLabel }) {
     questions.push({
       id,
       no: row.no,
+      ...(categoryInfo.exam ? { exam: categoryInfo.exam } : {}),
       category: categoryInfo.category,
       subcategory: categoryInfo.subcategory,
       difficulty: difficultyNum,

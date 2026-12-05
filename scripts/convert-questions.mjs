@@ -53,7 +53,7 @@ async function main() {
       continue
     }
 
-    const categoryInfo = resolveCategory(categoryMaster, parsed.titleInfo.subjectNo, parsed.titleInfo.subcategory)
+    const categoryInfo = resolveCategory(categoryMaster, parsed.titleInfo.subjectKey, parsed.titleInfo.subcategory)
     const { errors, warnings, questions } = validateAndBuild({ parsed, categoryInfo, fileLabel })
 
     allErrors.push(...errors)

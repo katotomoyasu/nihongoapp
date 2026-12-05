@@ -26,7 +26,7 @@ const studyDays = computed(() => {
 
 const categoryAccuracy = computed(() => {
   const stats: Record<string, { attempts: number; correct: number; lastAnsweredAt: string }> = {}
-  for (const q of questionsStore.all) {
+  for (const q of questionsStore.current) {
     const record = progressStore.data.records[q.id]
     if (!record) continue
     const s = (stats[q.category] ??= { attempts: 0, correct: 0, lastAnsweredAt: '' })
